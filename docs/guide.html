@@ -1,0 +1,1141 @@
+<title>Clone Website</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+
+<style>
+  :root {
+    --bg:          #0c0d11;
+    --bg-card:     #13151d;
+    --bg-card-2:   #1a1c27;
+    --bg-card-3:   #0f1018;
+    --border:      #252836;
+    --border-soft: #1e2030;
+    --text:        #e2e4ed;
+    --text-muted:  #5c6080;
+    --text-dim:    #8e95b8;
+    --accent:      #6c8dff;
+    --accent-glow: rgba(108,141,255,0.12);
+    --accent-2:    #a78bfa;
+    --accent-2-glow: rgba(167,139,250,0.12);
+    --green:       #4ade80;
+    --green-bg:    rgba(74,222,128,0.07);
+    --yellow:      #fbbf24;
+    --yellow-bg:   rgba(251,191,36,0.07);
+    --red:         #f87171;
+    --red-bg:      rgba(248,113,113,0.07);
+    --code-bg:     #090a0e;
+    --connector:   #252836;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg:          #f4f5fb;
+      --bg-card:     #ffffff;
+      --bg-card-2:   #eef0f8;
+      --bg-card-3:   #f9fafd;
+      --border:      #dde0ee;
+      --border-soft: #e8eaf4;
+      --text:        #1a1c2a;
+      --text-muted:  #8890b0;
+      --text-dim:    #555c80;
+      --accent:      #3a5ce6;
+      --accent-glow: rgba(58,92,230,0.08);
+      --accent-2:    #7c3aed;
+      --accent-2-glow: rgba(124,58,237,0.08);
+      --green:       #16a34a;
+      --green-bg:    rgba(22,163,74,0.07);
+      --yellow:      #d97706;
+      --yellow-bg:   rgba(217,119,6,0.07);
+      --red:         #dc2626;
+      --red-bg:      rgba(220,38,38,0.07);
+      --code-bg:     #eef0f8;
+      --connector:   #dde0ee;
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sora', system-ui, sans-serif;
+    font-size: 14.5px;
+    line-height: 1.65;
+    min-height: 100vh;
+  }
+
+  .page {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 52px 24px 120px;
+  }
+
+  /* ── Header ── */
+  .header {
+    margin-bottom: 64px;
+  }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 18px;
+    height: 1px;
+    background: var(--accent);
+    opacity: 0.6;
+  }
+
+  .header h1 {
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    margin-bottom: 14px;
+  }
+
+  .header h1 span {
+    color: var(--accent);
+  }
+
+  .header-desc {
+    color: var(--text-dim);
+    font-size: 15px;
+    max-width: 560px;
+    line-height: 1.75;
+    margin-bottom: 28px;
+  }
+
+  /* ── Invoke box ── */
+  .invoke-box {
+    background: var(--bg-card-3);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .invoke-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .invoke-cmd {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+  }
+
+  .invoke-cmd .arg { color: var(--green); }
+  .invoke-cmd .opt { color: var(--text-dim); }
+
+  /* ── Chain overview ── */
+  .chain-section {
+    margin-bottom: 64px;
+  }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+  }
+
+  .chain {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .chain-item {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 0 16px;
+    align-items: stretch;
+  }
+
+  .chain-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .chain-node {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+    margin-top: 16px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .chain-node.optional {
+    background: transparent;
+    border: 2px solid var(--text-muted);
+  }
+
+  .chain-node.violet { background: var(--accent-2); }
+  .chain-node.green  { background: var(--green); }
+
+  .chain-line {
+    width: 1px;
+    flex: 1;
+    background: var(--connector);
+    min-height: 20px;
+  }
+
+  .chain-item:last-child .chain-line { display: none; }
+
+  .chain-body {
+    padding: 10px 0 24px;
+  }
+
+  .chain-skill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 3px;
+  }
+
+  .chain-skill.optional-skill { color: var(--text-muted); }
+  .chain-skill.violet-skill   { color: var(--accent-2); }
+  .chain-skill.green-skill    { color: var(--green); }
+
+  .chain-desc {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  .chain-optional-tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    background: var(--bg-card-2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 1px 6px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  /* ── Phase cards ── */
+  .phases { display: flex; flex-direction: column; gap: 12px; }
+
+  .phase {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-soft);
+    cursor: default;
+  }
+
+  .phase-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-glow);
+    border: 1px solid rgba(108,141,255,0.25);
+    border-radius: 5px;
+    padding: 3px 8px;
+    flex-shrink: 0;
+  }
+
+  .phase-num.violet {
+    color: var(--accent-2);
+    background: var(--accent-2-glow);
+    border-color: rgba(167,139,250,0.25);
+  }
+
+  .phase-title {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    flex: 1;
+  }
+
+  .phase-skill-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--bg-card-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3px 10px;
+    white-space: nowrap;
+  }
+
+  .phase-body {
+    padding: 0;
+  }
+
+  /* ── Steps ── */
+  .step {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    gap: 14px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .step:last-child { border-bottom: none; }
+
+  .step-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-top: 7px;
+    justify-self: center;
+    flex-shrink: 0;
+  }
+
+  .step-dot.yellow { background: var(--yellow); }
+  .step-dot.violet { background: var(--accent-2); }
+
+  .step-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 5px;
+  }
+
+  .step-desc {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.65;
+  }
+
+  /* ── Code blocks ── */
+  code, pre {
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 13px 16px;
+    margin-top: 10px;
+    overflow-x: auto;
+  }
+
+  .code-block code {
+    font-size: 12px;
+    color: var(--text-dim);
+    white-space: pre;
+    line-height: 1.75;
+  }
+
+  .code-block code .cmd     { color: var(--accent); }
+  .code-block code .arg     { color: var(--green); }
+  .code-block code .opt     { color: var(--text-muted); }
+  .code-block code .comment { color: var(--text-muted); }
+  .code-block code .str     { color: var(--green); }
+  .code-block code .key     { color: var(--accent-2); }
+
+  .inline-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    background: var(--bg-card-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    color: var(--accent-2);
+  }
+
+  /* ── Alerts ── */
+  .alert {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    border-radius: 7px;
+    padding: 11px 14px;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 12px;
+  }
+
+  .alert-icon { flex-shrink: 0; font-size: 13px; margin-top: 1px; }
+  .alert.green  { background: var(--green-bg);  border: 1px solid rgba(74,222,128,0.18);  color: var(--green); }
+  .alert.yellow { background: var(--yellow-bg); border: 1px solid rgba(251,191,36,0.18);  color: var(--yellow); }
+  .alert.blue   { background: var(--accent-glow); border: 1px solid rgba(108,141,255,0.2); color: var(--accent); }
+  .alert.violet { background: var(--accent-2-glow); border: 1px solid rgba(167,139,250,0.2); color: var(--accent-2); }
+
+  /* ── Review gate ── */
+  .review-gate {
+    background: var(--bg-card-2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent-2);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.65;
+  }
+
+  .review-gate strong {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-2);
+    margin-bottom: 5px;
+  }
+
+  /* ── Output tree ── */
+  .output-tree {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 13px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 2;
+    margin-top: 10px;
+  }
+
+  .output-tree .dir  { color: var(--accent); font-weight: 500; }
+  .output-tree .file { color: var(--text-dim); }
+  .output-tree .note { color: var(--text-muted); }
+  .output-tree .new  { color: var(--accent-2); }
+
+  /* ── Mode table ── */
+  .mode-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-top: 10px;
+  }
+
+  .mode-table th {
+    text-align: left;
+    padding: 9px 14px;
+    background: var(--bg-card-2);
+    color: var(--text-muted);
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .mode-table th:first-child { border-radius: 6px 0 0 0; }
+  .mode-table th:last-child  { border-radius: 0 6px 0 0; }
+
+  .mode-table td {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border-soft);
+    color: var(--text-dim);
+    vertical-align: top;
+  }
+
+  .mode-table tr:last-child td { border-bottom: none; }
+
+  .badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+  }
+
+  .badge.full    { background: var(--green-bg);  color: var(--green);  border: 1px solid rgba(74,222,128,0.2); }
+  .badge.good    { background: var(--accent-glow); color: var(--accent); border: 1px solid rgba(108,141,255,0.2); }
+  .badge.limited { background: var(--red-bg);    color: var(--red);    border: 1px solid rgba(248,113,113,0.2); }
+
+  /* ── Platform section ── */
+  .platform-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 10px;
+  }
+
+  .platform-card {
+    background: var(--bg-card-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+  }
+
+  .platform-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .platform-tips {
+    list-style: none;
+    padding: 0;
+  }
+
+  .platform-tips li {
+    font-size: 12.5px;
+    color: var(--text-dim);
+    line-height: 1.65;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--border-soft);
+    padding-left: 14px;
+    position: relative;
+  }
+
+  .platform-tips li:last-child { border-bottom: none; }
+
+  .platform-tips li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    top: 6px;
+  }
+
+  /* ── Divider ── */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 52px 0;
+  }
+
+  /* ── Section heading ── */
+  h2 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    margin-bottom: 6px;
+  }
+
+  .h2-sub {
+    font-size: 13.5px;
+    color: var(--text-dim);
+    margin-bottom: 24px;
+    line-height: 1.6;
+  }
+
+  /* ── Workflow recap row ── */
+  .workflow-row {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 20px;
+  }
+
+  .wf-step {
+    padding: 14px 13px;
+    background: var(--bg-card);
+    border-right: 1px solid var(--border);
+  }
+
+  .wf-step:last-child { border-right: none; }
+
+  .wf-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+  }
+
+  .wf-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .wf-name.violet { color: var(--accent-2); }
+  .wf-name.green  { color: var(--green); }
+  .wf-name.dim    { color: var(--text-muted); }
+
+  .wf-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  /* ── Troubleshoot ── */
+  .trouble-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 10px;
+  }
+
+  .trouble-item {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    gap: 14px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border-soft);
+    background: var(--bg-card);
+  }
+
+  .trouble-item:last-child { border-bottom: none; }
+
+  p { color: var(--text-dim); line-height: 1.7; font-size: 13.5px; }
+</style>
+
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="eyebrow">Panduan Skill Chain</div>
+    <h1>Clone <span>Website</span></h1>
+    <p class="header-desc">Panduan lengkap untuk mengkloning website menggunakan skill chain terbaru — dari screen recording hingga React component, satu section dalam satu waktu.</p>
+
+    <div class="invoke-box">
+      <div class="invoke-label">Cara invoke</div>
+      <div class="invoke-cmd">
+        <span class="cmd">clone-website</span>
+        <span class="arg"> https://target-site.com</span>
+        <span class="opt"> --site linear</span>
+        <span class="opt"> [--recording screen.mp4]</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chain Overview -->
+  <div class="chain-section">
+    <div class="section-label">Skill Chain</div>
+    <div class="chain">
+
+      <div class="chain-item">
+        <div class="chain-left">
+          <div class="chain-node optional"></div>
+          <div class="chain-line"></div>
+        </div>
+        <div class="chain-body">
+          <div class="chain-skill optional-skill">video-to-clone-spec <span class="chain-optional-tag">opsional</span></div>
+          <div class="chain-desc">Analisa screen recording website. Menghasilkan animation spec per-section — timing, sequence, hover states, scroll behavior yang tidak bisa di-extract secara programatik.</div>
+        </div>
+      </div>
+
+      <div class="chain-item">
+        <div class="chain-left">
+          <div class="chain-node"></div>
+          <div class="chain-line"></div>
+        </div>
+        <div class="chain-body">
+          <div class="chain-skill">chrome-inspect</div>
+          <div class="chain-desc">Ekstrak computed CSS, pseudo-elements, CSS variables, Shadow DOM, dan JS runtime state menggunakan Playwright CDP. Satu-satunya cara dapat nilai exact dari site React/Vue/Webflow/Framer.</div>
+        </div>
+      </div>
+
+      <div class="chain-item">
+        <div class="chain-left">
+          <div class="chain-node"></div>
+          <div class="chain-line"></div>
+        </div>
+        <div class="chain-body">
+          <div class="chain-skill">web-asset-grabber</div>
+          <div class="chain-desc">Ambil HTML structure, font, gambar, dan design tokens per-section. Output ke <span class="inline-code">docs/asset-grabs/&lt;site-key&gt;/</span>.</div>
+        </div>
+      </div>
+
+      <div class="chain-item">
+        <div class="chain-left">
+          <div class="chain-node violet"></div>
+          <div class="chain-line"></div>
+        </div>
+        <div class="chain-body">
+          <div class="chain-skill violet-skill">web-animation-inspector</div>
+          <div class="chain-desc">Deteksi library animasi, ekstrak GSAP/Lenis params, ScrollTrigger configs, dan easing functions. Diperkaya dari output <span class="inline-code">chrome-inspect</span> dan <span class="inline-code">video-to-clone-spec</span>.</div>
+        </div>
+      </div>
+
+      <div class="chain-item">
+        <div class="chain-left">
+          <div class="chain-node green"></div>
+          <div class="chain-line"></div>
+        </div>
+        <div class="chain-body">
+          <div class="chain-skill green-skill">web-to-react</div>
+          <div class="chain-desc">Konversi spec menjadi TypeScript React component yang pixel-perfect. Membaca tiga sumber sekaligus: HTML.md, notes.md, dan animation spec.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Output Structure -->
+  <div class="chain-section">
+    <div class="section-label">Struktur Output</div>
+    <div class="output-tree">
+<span class="dir">docs/</span>
+  <span class="dir">chrome-inspect/<span class="note">&lt;site-key&gt;</span>/</span>
+    <span class="file">css-variables.json</span>    <span class="note"># design tokens resolved</span>
+    <span class="file">fonts.json</span>
+    <span class="file">libraries.json</span>
+    <span class="file">interaction-states.json</span> <span class="note"># hover/focus exact values</span>
+    <span class="file">full-page.png</span>          <span class="note"># visual reference</span>
+    <span class="dir">sections/</span>
+      <span class="file">00-header.json</span>
+      <span class="file">01-hero.json</span>
+      <span class="file">...</span>
+  <span class="dir">asset-grabs/<span class="note">&lt;site-key&gt;</span>/</span>
+    <span class="dir">sections/<span class="note">&lt;name&gt;</span>/</span>
+      <span class="file">HTML.md</span>               <span class="note"># struktur exact</span>
+      <span class="file">notes.md</span>              <span class="note"># computed values, variants</span>
+      <span class="dir">images/</span>
+  <span class="dir">animation-audits/<span class="note">&lt;site-key&gt;</span>/</span>
+    <span class="file">LIBRARY_STACK.md</span>
+    <span class="dir">sections/</span>
+      <span class="file"><span class="note">&lt;section&gt;</span>.md</span>          <span class="note"># GSAP params, scroll triggers</span>
+<span class="dir">src/</span>
+  <span class="dir">components/sites/<span class="note">&lt;site-key&gt;</span>/<span class="note">&lt;section&gt;</span>/</span>
+    <span class="new">&lt;Section&gt;.tsx</span>
+    <span class="new">&lt;Section&gt;.css</span>          <span class="note"># hanya jika perlu</span>
+</div>
+  </div>
+
+  <!-- Phases -->
+  <div class="section-label">Fase per Section</div>
+  <div class="phases">
+
+    <!-- Phase 0 -->
+    <div class="phase">
+      <div class="phase-header">
+        <div class="phase-num">0</div>
+        <div class="phase-title">Persiapan</div>
+      </div>
+      <div class="phase-body">
+        <div class="step">
+          <div class="step-dot"></div>
+          <div>
+            <div class="step-label">Cek Playwright</div>
+            <div class="step-desc">Diperlukan untuk Mode A (CDP Auto) — mode paling akurat.</div>
+            <div class="code-block"><code><span class="cmd">npx playwright --version</span>
+<span class="comment"># OK → Mode A tersedia
+# Error → install dulu:</span>
+<span class="cmd">npx playwright install chromium</span></code></div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-dot"></div>
+          <div>
+            <div class="step-label">Tentukan site-key</div>
+            <div class="step-desc">Nama pendek untuk website target, dipakai di semua folder output. Contoh: <span class="inline-code">linear</span> untuk <span class="inline-code">linear.app</span>, <span class="inline-code">vercel</span> untuk <span class="inline-code">vercel.com</span>.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-dot"></div>
+          <div>
+            <div class="step-label">Screen recording (opsional)</div>
+            <div class="step-desc">Rekam website target saat kamu browse — termasuk hover states, scroll animations, dan transitions. Dipakai di Phase 1 untuk memperkaya animation spec, terutama berguna untuk Webflow dan Framer.</div>
+            <div class="alert yellow">
+              <span class="alert-icon">⚠</span>
+              <span>Rekam dengan resolusi minimal 1440×900 dan pastikan semua interaksi penting tertangkap — hover pada CTA, scroll melalui semua section, dan animated transitions.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 1 -->
+    <div class="phase">
+      <div class="phase-header">
+        <div class="phase-num">1</div>
+        <div class="phase-title">Analisa Screen Recording</div>
+        <span class="phase-skill-tag">video-to-clone-spec · opsional</span>
+      </div>
+      <div class="phase-body">
+        <div class="step">
+          <div class="step-dot violet"></div>
+          <div>
+            <div class="step-label">Skip jika tidak ada recording</div>
+            <div class="step-desc">Phase ini opsional. Kalau tidak ada screen recording, langsung ke Phase 2. Chain tetap berjalan penuh.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-dot"></div>
+          <div>
+            <div class="step-label">Jalankan analisa video</div>
+            <div class="step-desc">Skill menganalisa video per-section dan menghasilkan animation spec yang menangkap apa yang tidak bisa di-extract secara programatik.</div>
+            <div class="code-block"><code><span class="comment"># Contoh perintah ke Claude:</span>
+clone-website <span class="arg">https://linear.app</span> <span class="opt">--site linear --recording screen.mp4</span></code></div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-dot"></div>
+          <div>
+            <div class="step-label">Output video spec</div>
+            <div class="step-desc">File spec animasi dari video disimpan di:</div>
+            <div class="output-tree">
+<span class="dir">docs/animation-audits/linear/sections/</span>
+  <span class="file">header-video-spec.md</span>
+  <span class="file">hero-video-spec.md</span>
+  <span class="file">...</span></div>
+            <div class="alert violet">
+              <span class="alert-icon">ℹ</span>
+              <span>File ini akan di-merge dengan output <span class="inline-code">web-animation-inspector</span> di Phase 4. Nilai dari video (timing feel, sequence) melengkapi nilai exact dari Playwright.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 2 -->
+    <div class="phase">
+      <div class="phase-header">
+        <div class="phase-num">2</div>
+        <div class="phase-title">Ekstrak DOM &amp; Computed CSS</div>
+        <span class="phase-skill-tag">chrome-inspect</span>
+      </div>
+      <div class="phase-body">
+        <div class="step">
+          <div class="step-dot"></div>
+          <div>
+            <div class="step-label">Pilih mode ekstraksi</div>
+            <table class="mode-table">
+              <tr>
+                <th>Mode</th>
+                <th>Syarat</th>
+                <th>Coverage</th>
+              </tr>
+              <tr>
+                <td><strong>A — CDP Auto</strong></td>
+                <td>Playwright terinstall</td>
+                <td><span class="badge full">Penuh</span></td>
+              </tr>
+              <tr>
+                <td><strong>B — Browser Inject</strong></td>
+                <td>Pencil MCP aktif</td>
+                <td><span class="badge good">Baik</span></td>
+              </tr>
+              <tr>
+                <td><strong>C — Manual DevTools</strong></td>
+                <td>Tidak ada keduanya</td>
+                <td><span class="badge limited">Terbatas</span></td>
+              </tr>
+            </table>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-dot"></div>
+          <div>
+            <div class="step-label">Jalankan chrome-inspect</div>
+            <div class="code-block"><code><span class="cmd">node chrome-inspect-run.mjs</span> <span class="arg">https://linear.app linear</span>
+<span class="comment"># Output: docs/chrome-inspect/linear/</span></code></div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-dot"></div>
+          <div>
+            <div class="step-label">Review section map</div>
+            <div class="step-desc">Claude akan menampilkan daftar section yang ditemukan. Konfirmasi section mana yang ingin di-clone sebelum melanjutkan.</div>
+          </div>
+        </div>
+      </div>
+      <div style="padding: 0 20px 16px;">
+        <div class="review-gate">
+          <strong>Review Gate</strong>
+          Periksa <span class="inline-code">css-variables.json</span> — apakah design tokens hadir? Buka section JSON pertama — apakah computed values masuk akal? Lihat <span class="inline-code">full-page.png</span> — apakah halaman ter-render dengan benar?
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 3 -->
+    <div class="phase">
+      <div class="phase-header">
+        <div class="phase-num">3</div>
+        <div class="phase-title">Ekstrak Aset &amp; HTML Structure</div>
+        <span class="phase-skill-tag">web-asset-grabber</span>
+      </div>
+      <div class="phase-body">
+        <div class="step">
+          <div class="step-dot"></div>
+          <div>
+            <div class="step-label">Jalankan per section</div>
+            <div class="step-desc">Proses satu section dulu sebelum lanjut ke berikutnya.</div>
+            <div class="code-block"><code><span class="comment"># Contoh perintah:</span>
+Jalankan web-asset-grabber untuk <span class="str">https://linear.app</span>
+site-key: <span class="arg">linear</span>
+section: <span class="arg">header</span>
+Gunakan data dari docs/chrome-inspect/linear/</code></div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-dot"></div>
+          <div>
+            <div class="step-label">Yang perlu dicek di notes.md</div>
+            <div class="step-desc">
+              <ul style="padding-left:18px; margin-top:6px; font-size:13px; color:var(--text-dim); line-height:2;">
+                <li>Computed color values (bukan class names) sudah tercatat?</li>
+                <li>CSS variables yang resolved sudah masuk?</li>
+                <li>Pseudo-elements dari chrome-inspect sudah di-append?</li>
+                <li>Semua gambar yang dipakai sudah ter-download?</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="padding: 0 20px 16px;">
+        <div class="review-gate">
+          <strong>Review Gate</strong>
+          Buka <span class="inline-code">HTML.md</span> dan <span class="inline-code">notes.md</span> — apakah menggambarkan section dengan akurat? Koreksi sebelum lanjut ke analisa animasi.
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 4 -->
+    <div class="phase">
+      <div class="phase-header">
+        <div class="phase-num violet">4</div>
+        <div class="phase-title">Analisa Animasi</div>
+        <span class="phase-skill-tag">web-animation-inspector</span>
+      </div>
+      <div class="phase-body">
+        <div class="step">
+          <div class="step-dot violet"></div>
+          <div>
+            <div class="step-label">Jalankan untuk section aktif</div>
+            <div class="code-block"><code><span class="comment"># Contoh perintah:</span>
+Jalankan web-animation-inspector untuk <span class="str">https://linear.app</span>
+site-key: <span class="arg">linear</span>
+section: <span class="arg">header</span></code></div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-dot violet"></div>
+          <div>
+            <div class="step-label">Merge dengan video spec (jika ada)</div>
+            <div class="step-desc">Jika Phase 1 dijalankan, Claude akan cross-reference nilai dari video dengan nilai extracted. Nilai exact dari Playwright menang atas estimasi dari video; timing feel dari video melengkapi nilai Playwright yang kurang konteks.</div>
+            <div class="alert blue">
+              <span class="alert-icon">ℹ</span>
+              <span><span class="inline-code">libraries.json</span> dari chrome-inspect dipakai untuk memperkaya <span class="inline-code">LIBRARY_STACK.md</span> — versinya lebih akurat daripada scraping script src.</span>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-dot violet"></div>
+          <div>
+            <div class="step-label">Yang perlu dicek di section.md</div>
+            <div class="step-desc">
+              <ul style="padding-left:18px; margin-top:6px; font-size:13px; color:var(--text-dim); line-height:2;">
+                <li>Library apa yang terdeteksi (GSAP, Framer Motion, Lenis)?</li>
+                <li>Apakah ada scroll trigger? Dari posisi berapa ke mana?</li>
+                <li>Apakah easing function tercatat dengan tepat?</li>
+                <li>Apakah transition values cocok dengan chrome-inspect?</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="padding: 0 20px 16px;">
+        <div class="review-gate">
+          <strong>Review Gate</strong>
+          Apakah animasi terdokumentasi cukup detail untuk direplikasi? Identifikasi nilai mana yang perlu dikonfirmasi manual sebelum implementasi React.
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 5 -->
+    <div class="phase">
+      <div class="phase-header">
+        <div class="phase-num">5</div>
+        <div class="phase-title">Implementasi React Component</div>
+        <span class="phase-skill-tag">web-to-react</span>
+      </div>
+      <div class="phase-body">
+        <div class="step">
+          <div class="step-dot"></div>
+          <div>
+            <div class="step-label">Jalankan per section</div>
+            <div class="code-block"><code><span class="cmd">web-to-react</span> <span class="arg">header</span> <span class="opt">--site linear</span></code></div>
+            <div class="step-desc" style="margin-top:10px">Claude membaca tiga sumber sekaligus sebelum menulis kode:</div>
+            <ul style="padding-left:18px; margin-top:8px; font-size:13px; color:var(--text-dim); line-height:2;">
+              <li><span class="inline-code">HTML.md</span> + <span class="inline-code">notes.md</span> dari web-asset-grabber</li>
+              <li><span class="inline-code">header.md</span> dari web-animation-inspector</li>
+              <li><span class="inline-code">sections/00-header.json</span> dari chrome-inspect (override nilai exact)</li>
+            </ul>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-dot"></div>
+          <div>
+            <div class="step-label">Checklist review komponen</div>
+            <ul style="padding-left:18px; margin-top:6px; font-size:13px; color:var(--text-dim); line-height:2;">
+              <li>Background color cocok dengan <span class="inline-code">full-page.png</span>?</li>
+              <li>Font family dan font weight sudah tepat?</li>
+              <li>Pseudo-elements <span class="inline-code">::before</span> / <span class="inline-code">::after</span> sudah ada di CSS?</li>
+              <li>Animasi berjalan saat di-render di browser?</li>
+              <li><span class="inline-code">npm run typecheck</span> lulus tanpa error?</li>
+            </ul>
+            <div class="alert green">
+              <span class="alert-icon">✓</span>
+              <span>Kalau komponen sudah visual match, lanjut ke section berikutnya. Ulangi dari Phase 3 dengan section berikutnya. Phase 2 tidak perlu dijalankan ulang.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="padding: 0 20px 16px;">
+        <div class="review-gate">
+          <strong>Review Gate — setelah setiap komponen</strong>
+          Bandingkan komponen dengan <span class="inline-code">full-page.png</span>. Kalau ada gap visual, identifikasi di fase mana datanya kurang (chrome-inspect? notes.md? animation spec?) sebelum lanjut ke section berikutnya.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Ringkasan Alur -->
+  <h2>Ringkasan Alur</h2>
+  <p class="h2-sub">chrome-inspect hanya dijalankan sekali. Tiga skill berikutnya diulang per section.</p>
+
+  <div class="workflow-row">
+    <div class="wf-step">
+      <div class="wf-num">00</div>
+      <div class="wf-name dim">video-to-clone-spec</div>
+      <div class="wf-desc">Opsional — dari screen recording</div>
+    </div>
+    <div class="wf-step">
+      <div class="wf-num">01</div>
+      <div class="wf-name">chrome-inspect</div>
+      <div class="wf-desc">Sekali untuk seluruh halaman</div>
+    </div>
+    <div class="wf-step">
+      <div class="wf-num">02</div>
+      <div class="wf-name">web-asset-grabber</div>
+      <div class="wf-desc">Per section</div>
+    </div>
+    <div class="wf-step">
+      <div class="wf-num">03</div>
+      <div class="wf-name violet">web-animation-inspector</div>
+      <div class="wf-desc">Per section</div>
+    </div>
+    <div class="wf-step">
+      <div class="wf-num">04</div>
+      <div class="wf-name green">web-to-react</div>
+      <div class="wf-desc">Per section</div>
+    </div>
+    <div class="wf-step">
+      <div class="wf-num">↺</div>
+      <div class="wf-name dim">ulangi</div>
+      <div class="wf-desc">Section berikutnya dari step 02</div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Platform khusus -->
+  <h2>Platform Khusus</h2>
+  <p class="h2-sub">Webflow dan Framer memerlukan penanganan tambahan karena sebagian besar style di-inject runtime.</p>
+
+  <div class="platform-grid">
+    <div class="platform-card">
+      <div class="platform-name">Webflow</div>
+      <ul class="platform-tips">
+        <li>Naikkan delay Playwright ke 4000ms — Webflow IX2 butuh waktu init</li>
+        <li><span class="inline-code">interaction-states.json</span> adalah sumber utama untuk hover states dan transforms</li>
+        <li>Jangan terjemahkan Webflow class names ke Tailwind — pertahankan class original dan load <span class="inline-code">webflow.css</span> secara global</li>
+        <li>Screen recording sangat membantu untuk capture IX2 animations yang tidak bisa di-extract via CDP</li>
+      </ul>
+    </div>
+    <div class="platform-card">
+      <div class="platform-name">Framer</div>
+      <ul class="platform-tips">
+        <li>Hampir semua CSS di-inject runtime — Mode A (Playwright) satu-satunya cara dapat nilai akurat</li>
+        <li>Design tokens ada di <span class="inline-code">--framer-*</span> CSS variables di <span class="inline-code">:root</span> — cek <span class="inline-code">css-variables.json</span></li>
+        <li>Screenshot-based analysis mengisi gap di mana CDP tidak bisa extract — catat nilai mana yang estimated vs. exact</li>
+        <li>Screen recording sangat direkomendasikan untuk Framer karena animasi tidak accessible via <span class="inline-code">window</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Troubleshooting -->
+  <h2>Troubleshooting</h2>
+
+  <div class="trouble-list">
+    <div class="trouble-item">
+      <div class="step-dot yellow" style="margin-top:6px"></div>
+      <div>
+        <div class="step-label">Site memblokir headless browser</div>
+        <div class="step-desc">Ganti ke Mode B (Pencil browser) atau Mode C (manual). Atau minta Claude menjalankan Playwright dengan <span class="inline-code">headless: false</span>. Jika punya screen recording, Phase 1 tetap bisa berjalan normal.</div>
+      </div>
+    </div>
+    <div class="trouble-item">
+      <div class="step-dot yellow" style="margin-top:6px"></div>
+      <div>
+        <div class="step-label">Dynamic content tidak tertangkap (React hydration lambat)</div>
+        <div class="step-desc">Minta Claude menaikkan delay di chrome-inspect script dari 2000ms ke 4000ms. Untuk Webflow, gunakan 4000ms secara default.</div>
+      </div>
+    </div>
+    <div class="trouble-item">
+      <div class="step-dot yellow" style="margin-top:6px"></div>
+      <div>
+        <div class="step-label">CSS variables kosong meski terlihat dipakai</div>
+        <div class="step-desc">Framework mungkin scoping variables ke shadow DOM atau komponen. Minta Claude mengekstrak inline style juga dari atribut <span class="inline-code">style="--var: value"</span>.</div>
+      </div>
+    </div>
+    <div class="trouble-item">
+      <div class="step-dot yellow" style="margin-top:6px"></div>
+      <div>
+        <div class="step-label">Animasi tidak muncul di output web-animation-inspector</div>
+        <div class="step-desc">Library mungkin di-bundle/minify sehingga <span class="inline-code">window.gsap</span> tidak tersedia. Gunakan screen recording di Phase 1 sebagai sumber utama animation spec.</div>
+      </div>
+    </div>
+    <div class="trouble-item">
+      <div class="step-dot yellow" style="margin-top:6px"></div>
+      <div>
+        <div class="step-label">Terlalu banyak section (50+) di SPA besar</div>
+        <div class="step-desc">Minta Claude memfilter hanya section dengan tinggi minimum 200px, atau sebutkan section mana yang ingin difokuskan. Clone above-the-fold sections dulu untuk validasi workflow sebelum lanjut.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
